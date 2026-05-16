@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCRIA | Supply Chain Risk Intelligence</title>
+    <link rel="stylesheet" href="static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>SCRIA</h1>
+                <p>Risk Intel Agent</p>
+            </div>
+            <nav id="sidebarNav">
+                <a href="#" data-view="dashboardView" class="active">Dashboard</a>
+                <a href="#" data-view="heatmapView">Risk Heatmap</a>
+                <a href="#" data-view="historyView">Historical Data</a>
+                <a href="#" data-view="settingsView">Settings</a>
+            </nav>
+        </aside>
+
+        <main class="content">
+            <header>
+                <div class="status-bar">
+                    <span class="dot pulse"></span>
+                    <span>System Online</span>
+                    <span id="intelOrigin" style="margin-left: 20px; font-size: 0.8em; color: var(--secondary-text);">Intelligence: Initializing...</span>
+                </div>
+                <div id="searchSection" class="search-box">
+                    <select id="modeSelect" class="mode-select glass">
+                        <option value="Ships">⚓ Ships</option>
+                        <option value="Flights">✈️ Flights</option>
+                        <option value="Land">🚚 Land</option>
+                    </select>
+                    <input type="text" id="originInput" placeholder="Origin (e.g. Mumbai)" class="glass">
+                    <input type="text" id="destInput" placeholder="Destination (e.g. Dubai)" class="glass">
+                    <input type="text" id="queryInput" placeholder="Optional context or SKU..." class="glass">
+                    <button id="scanBtn">Run Scan</button>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <div id="dashboardView" class="view active">
+                <div class="dashboard-grid">
+                    <section class="card glass risk-overview">
+                        <h3>Risk Analysis</h3>
+                        <div id="riskContainer" class="scroll-area">
+                            <p class="placeholder">Awaiting scan results...</p>
+                        </div>
+                    </section>
+
+                    <section class="card glass events-card">
+                        <h3>Identified Threats</h3>
+                        <div id="eventsContainer" class="scroll-area">
+                            <p class="placeholder">Connect to intelligence feed...</p>
+                        </div>
+                    </section>
+
+                    <section class="card glass recommendations-card">
+                        <h3>Mitigation Strategies</h3>
+                        <div id="recommendationsContainer" class="scroll-area">
+                            <p class="placeholder">Strategies will appear after analysis.</p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Heatmap View -->
+            <div id="heatmapView" class="view">
+                <div class="card glass full-width">
+                    <h3>Global Risk Heatmap</h3>
+                    <div class="heatmap-mock">
+                        <div class="region high" style="top: 30%; left: 70%;"></div>
+                        <div class="region med" style="top: 40%; left: 20%;"></div>
+                        <div class="region low" style="top: 60%; left: 50%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History View -->
+            <div id="historyView" class="view">
+                <div class="card glass full-width">
+                    <h3>Disruption History (SQLite)</h3>
+                    <div id="historyTableContainer" class="scroll-area">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Event</th>
+                                    <th>Location</th>
+                                    <th>Impact</th>
+                                    <th>Mitigation</th>
+                                    <th>Effectiveness</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyBody">
+                                <!-- Data populated from /history -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settingsView" class="view">
+                <div class="card glass">
+                    <h3>Intelligence Settings</h3>
+                    <div class="settings-list">
+                        <div class="setting-item">
+                            <span>Local LLM Engine (Mistral) <span id="modelStatus" style="font-size: 0.8em; color: var(--secondary-text);">(Online)</span></span>
+                            <label class="switch"><input type="checkbox" id="offlineModelToggle"><span class="slider"></span></label>
+                        </div>
+                        <div class="setting-item">
+                            <span>Auto-Notifications</span>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const scanBtn = document.getElementById('scanBtn');
+        const queryInput = document.getElementById('queryInput');
+        const originInput = document.getElementById('originInput');
+        const destInput = document.getElementById('destInput');
+        const modeSelect = document.getElementById('modeSelect');
+        const intelOrigin = document.getElementById('intelOrigin');
+        const riskContainer = document.getElementById('riskContainer');
+        const eventsContainer = document.getElementById('eventsContainer');
+        const recommendationsContainer = document.getElementById('recommendationsContainer');
+        const offlineModelToggle = document.getElementById('offlineModelToggle');
+        const modelStatus = document.getElementById('modelStatus');
+
+        offlineModelToggle.addEventListener('change', () => {
+            modelStatus.textContent = offlineModelToggle.checked ? '(Mistral Local)' : '(Online)';
+        });
+
+        const navLinks = document.querySelectorAll('#sidebarNav a');
+        const views = document.querySelectorAll('.view');
+        const searchSection = document.getElementById('searchSection');
+        const historyBody = document.getElementById('historyBody');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetView = link.getAttribute('data-view');
+                
+                // Toggle active class
+                navLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                
+                // Toggle views
+                views.forEach(v => v.classList.remove('active'));
+                document.getElementById(targetView).classList.add('active');
+
+                // Hide search box if not on dashboard
+                searchSection.style.display = targetView === 'dashboardView' ? 'flex' : 'none';
+
+                // Fetch history if needed
+                if (targetView === 'historyView') loadHistory();
+            });
+        });
+
+        async function loadHistory() {
+            try {
+                const res = await fetch('/history');
+                const data = await res.json();
+                historyBody.innerHTML = data.map(i => `
+                    <tr>
+                        <td>${i.event}</td>
+                        <td>${i.location}</td>
+                        <td>${i.impact}</td>
+                        <td>${i.mitigation}</td>
+                        <td><span class="status-pill">${i.effectiveness}</span></td>
+                    </tr>
+                `).join('');
+            } catch (err) { console.error(err); }
+        }
+
+        scanBtn.addEventListener('click', async () => {
+            const query = queryInput.value.trim();
+            const origin = originInput.value.trim();
+            const destination = destInput.value.trim();
+            const useOffline = offlineModelToggle.checked;
+            console.log("Starting scan with params:", { query, origin, destination, mode: modeSelect.value, useOffline });
+            
+            if (!origin && !destination && !query) return alert("Please enter a route or query.");
+
+            scanBtn.disabled = true;
+            scanBtn.textContent = "Scanning...";
+            
+            try {
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        query,
+                        origin,
+                        destination,
+                        logistics_mode: modeSelect.value,
+                        use_offline: useOffline
+                    })
+                });
+                const data = await response.json();
+                console.log("Scan result received. Origin:", data.intelligence_origin);
+                updateUI(data);
+            } catch (error) {
+                console.error("Scan failed:", error);
+                alert("Scan failed. Check console for details.");
+            } finally {
+                scanBtn.disabled = false;
+                scanBtn.textContent = "Run Scan";
+            }
+        });
+
+        function updateUI(data) {
+            if (data.intelligence_origin) {
+                intelOrigin.textContent = `Intelligence: ${data.intelligence_origin}`;
+            }
+            riskContainer.innerHTML = data.risk_reports.map(r => `
+                <div class="report-item">
+                    <div class="score-badge ${r.risk_score > 0.7 ? 'high' : 'medium'}">
+                        ${(r.risk_score * 10).toFixed(1)}
+                    </div>
+                    <p>${r.impact}</p>
+                </div>
+            `).join('') || '<p>No critical risks found.</p>';
+
+            eventsContainer.innerHTML = data.raw_data.map(item => `
+                <div class="event-item">${item}</div>
+            `).join('') || '<p>No data retrieved.</p>';
+
+            recommendationsContainer.innerHTML = data.recommendations.map(re => `
+                <div class="rec-item">
+                    <strong>${re.action}</strong>
+                    <p>${re.description}</p>
+                </div>
+            `).join('') || '<p>No recommendations generated.</p>';
+        }
+    </script>
+</body>
+</html>

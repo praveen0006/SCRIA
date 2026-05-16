@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+langgraph
+langchain
+pydantic>=2.0.0
+python-dotenv
+pydantic-settings
+langchain-openai
+langchain-community
+faiss-cpu
+sentence-transformers
+langchain-huggingface

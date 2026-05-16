@@ -1,0 +1,47 @@
+[
+    {
+        "entity": "SKU-A123",
+        "supplier": "Taiwan Semiconductors Ltd",
+        "region": "Hsinchu, Taiwan",
+        "route": "Hsinchu -> Kaohsiung Port -> Long Beach Port",
+        "criticality": "High",
+        "buffer_stock": "14 days",
+        "tags": ["semiconductors", "electronics", "chips"]
+    },
+    {
+        "entity": "SKU-B456",
+        "supplier": "Shenzhen Electronics Corp",
+        "region": "Shenzhen, China",
+        "route": "Shenzhen -> Shenzhen Port -> Port of Hamburg",
+        "criticality": "Medium",
+        "buffer_stock": "7 days",
+        "tags": ["consumer electronics", "cables"]
+    },
+    {
+        "entity": "SKU-C789",
+        "supplier": "Global Logistics Hub",
+        "region": "Singapore",
+        "route": "Singapore -> Singapore Port -> Port of Rotterdam",
+        "criticality": "Low",
+        "buffer_stock": "21 days",
+        "tags": ["distribution", "hub"]
+    },
+    {
+        "entity": "SKU-U777",
+        "supplier": "Ukraine Agrotech",
+        "region": "Odessa, Ukraine",
+        "route": "Odessa -> Black Sea Route -> Alexandria Port",
+        "criticality": "High",
+        "buffer_stock": "30 days",
+        "tags": ["agriculture", "grain", "wheat"]
+    },
+    {
+        "entity": "SKU-I999",
+        "supplier": "Persian Petrochemicals",
+        "region": "Bandar Abbas, Iran",
+        "route": "Bandar Abbas -> Strait of Hormuz -> Jebel Ali",
+        "criticality": "Medium",
+        "buffer_stock": "10 days",
+        "tags": ["chemicals", "oil", "petroleum"]
+    }
+]
